@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Update</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+    overflow: hidden;
+}
+
+#screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+}
+
+.spinner {
+    border: 6px solid #333;
+    border-top: 6px solid white;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body onclick="startPrank()">
+
+<div id="startText">
+    <h2>Tap to Continue</h2>
+</div>
+
+<div id="screen">
+    <div class="spinner"></div>
+    <h2>Shutting down...</h2>
+</div>
+
+<script>
+function startPrank() {
+
+    // Hide start text
+    document.getElementById("startText").style.display = "none";
+    document.getElementById("screen").style.display = "flex";
+
+    // Fake vibration (Android supported browsers)
+    if (navigator.vibrate) {
+        navigator.vibrate([300, 200, 300]);
+    }
+
+    // Fake shutdown sound using Web Audio API
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 2);
+
+    gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2);
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + 2);
+
+    // After 4 seconds → black screen
+    setTimeout(() => {
+        document.body.innerHTML = "";
+        document.body.style.background = "black";
+    }, 4000);
+}
+</script>
+
+</body>
+</html>
